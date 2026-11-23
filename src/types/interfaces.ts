@@ -86,15 +86,15 @@ export interface ScheduleResponse {
   updated_at: string; // ISO Date String
 }
 
-  export const WEEKDAY_LABELS: { value: Weekday; label: string }[] = [
-    { value: Weekdays.MONDAY, label: "Mon" },
-    { value: Weekdays.TUESDAY, label: "Tue" },
-    { value: Weekdays.WEDNESDAY, label: "Wed" },
-    { value: Weekdays.THURSDAY, label: "Thu" },
-    { value: Weekdays.FRIDAY, label: "Fri" },
-    { value: Weekdays.SATURDAY, label: "Sat" },
-    { value: Weekdays.SUNDAY, label: "Sun" },
-  ];
+export const WEEKDAY_LABELS: { value: Weekday; label: string }[] = [
+  { value: Weekdays.MONDAY, label: "Mon" },
+  { value: Weekdays.TUESDAY, label: "Tue" },
+  { value: Weekdays.WEDNESDAY, label: "Wed" },
+  { value: Weekdays.THURSDAY, label: "Thu" },
+  { value: Weekdays.FRIDAY, label: "Fri" },
+  { value: Weekdays.SATURDAY, label: "Sat" },
+  { value: Weekdays.SUNDAY, label: "Sun" },
+];
 
 export interface ClientTracker {
   stationId: string;
@@ -179,11 +179,7 @@ export interface ParsedClientTracker {
   databaseMeta: Record<string, unknown> | null;
 }
 
-export type StationTrackingStatus =
-  | "loading"
-  | "success"
-  | "error"
-  | "timeout";
+export type StationTrackingStatus = "loading" | "success" | "error" | "timeout";
 
 export interface StationTrackingRequest {
   stationId: string;
@@ -193,7 +189,6 @@ export interface StationTrackingRequest {
   receivedAt?: number;
   errorMessage?: string;
 }
-
 
 export type SchedulingDecision =
   | "recommended"
@@ -345,4 +340,12 @@ export interface SchedulingAnalysisResponse {
   stationAnalysis: SchedulingAnalysisStation[];
   recommendation: SchedulingAnalysisRecommendation;
   insights: string[];
+}
+
+export interface User {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  role: 'admin' | 'subscriber' | 'manager' | 'super_admin' | 'staff';
 }

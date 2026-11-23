@@ -149,5 +149,13 @@ export enum AdCategory {
   OTHER = "other",
 }
 
+export enum UserRoles {
+  ADMIN = 'admin',
+  MANAGER = 'manager',
+  SUPER_ADMIN = 'super_admin',
+  SUBSCRIBER = 'subscriber',
+  STAFF = 'staff',
+}
+
 // Fallback category lists when no location station is designated
 export const DEFAULT_AD_CATEGORIES: AdCategory[] = Object.values(AdCategory);

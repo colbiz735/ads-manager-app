@@ -7,7 +7,10 @@ import {
   ClientTracker,
   SchedulingAnalysisResponse,
 } from "../types/interfaces";
-import { PlaybackHistoryFilters, PlaybackHistoryResponse } from "../types/playback-history.types";
+import {
+  PlaybackHistoryFilters,
+  PlaybackHistoryResponse,
+} from "../types/playback-history.types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -329,7 +332,7 @@ export const apiService = {
     }
   },
 
-    /**
+  /**
    * Run AI analysis before creating ads schedule
    */
   async runSchedulingAIanalysis(
@@ -359,7 +362,7 @@ export const apiService = {
   /**
    * Fetch playback history
    */
-    async fetchPlaybackHistory(
+  async fetchPlaybackHistory(
     filters: PlaybackHistoryFilters,
   ): Promise<PlaybackHistoryResponse> {
     const params = new URLSearchParams();
@@ -373,7 +376,6 @@ export const apiService = {
     if (filters.cursor) {
       params.append("cursor", JSON.stringify(filters.cursor));
     }
-
 
     const response = await fetch(
       `${API_BASE_URL}/v1/ads/playback-history?${params.toString()}`,
@@ -395,5 +397,37 @@ export const apiService = {
 
     return await response.json();
   },
-};
 
+  /**
+   * Get user
+   */
+  async getUser(id: string, token: string) {
+    if (!token) {
+      throw new Error("Authentication token is missing");
+    }
+
+    // Strip accidental quotes or duplicate "Bearer " prefix
+    const cleanToken = token
+      .replace(/^"|"$/g, "")
+      .replace(/^Bearer\s+/i, "")
+      .trim();
+
+    const response = await fetch(`${API_BASE_URL}/v1/users/${id}`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${cleanToken}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      throw new Error(
+        `Failed to fetch user (${response.status}): ${errorBody}`,
+      );
+    }
+
+    const result = await response.json();
+    return result.data;
+  },
+};

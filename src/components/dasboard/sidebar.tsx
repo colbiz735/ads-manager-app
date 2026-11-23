@@ -13,7 +13,10 @@ import {
   X,
   MapPin,
   History,
+  ShieldCheck,
 } from "lucide-react";
+import { adminRoles } from "@/src/lib/constants";
+import { User } from "../../types/interfaces";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -24,8 +27,13 @@ const NAV_ITEMS = [
     href: "/dashboard/playback-history",
     icon: History,
   },
-  // { label: "Analytics", href: "/analytics", icon: TrendingUp },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
+  {
+    label: "Admin",
+    href: "/dashboard/admin",
+    icon: ShieldCheck,
+    roles: ["admin", "super_admin", "manager"],
+  },
 ];
 
 interface SidebarProps {
@@ -36,6 +44,17 @@ interface SidebarProps {
 export default function Sidebar({ isMobileOpen, closeMobile }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const pathname = usePathname();
+
+  const [user, setUser] = useState<User | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const saved = localStorage.getItem("user");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const isAdmin = !!user && adminRoles.includes(user.role);
 
   return (
     <>
@@ -78,8 +97,9 @@ export default function Sidebar({ isMobileOpen, closeMobile }: SidebarProps) {
 
         {/* Navigation Menus List Link items */}
         <nav className="flex-1 space-y-1 p-3">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => !item.roles || isAdmin).map((item) => {
             const isActive = pathname === item.href;
+
             return (
               <Link
                 key={item.href}

@@ -50,3 +50,5 @@ export const fillEditTarget = (editTarget: ScheduleResponse) => {
     status: editTarget.status || ScheduleStatus.ACTIVE,
   };
 };
+
+export const adminRoles = ["manager", "super_admin", "admin"];

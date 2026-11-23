@@ -1,5 +1,10 @@
-import { ClientTracker, StationTrackingRequest, StationTrackingStatus } from "@/src/types/interfaces";
-import { createContext, ReactNode, useContext, useState } from "react";
+import {
+  ClientTracker,
+  StationTrackingRequest,
+  StationTrackingStatus,
+} from "@/src/types/interfaces";
+import React, { createContext, ReactNode, useContext, useState } from "react";
+import { authService } from "../lib/auth";
 
 interface DashboardStateContextType {
   clientTracker: ClientTracker;
@@ -9,7 +14,9 @@ interface DashboardStateContextType {
     React.SetStateAction<StationTrackingRequest | null>
   >;
   pingStatus: StationTrackingStatus | null;
-  setPingStatus: React.Dispatch<React.SetStateAction<StationTrackingStatus| null>>;
+  setPingStatus: React.Dispatch<
+    React.SetStateAction<StationTrackingStatus | null>
+  >;
 }
 
 const DashboardStateContext = createContext<
@@ -20,7 +27,9 @@ export const DashboardProvider = ({ children }: { children: ReactNode }) => {
   const [clientTracker, setClientTracker] = useState({ stationId: "" });
   const [trackingRequest, setTrackingRequest] =
     useState<StationTrackingRequest | null>(null);
-  const [pingStatus, setPingStatus] = useState<StationTrackingStatus| null>(null);
+  const [pingStatus, setPingStatus] = useState<StationTrackingStatus | null>(
+    null,
+  );
 
   return (
     <DashboardStateContext.Provider

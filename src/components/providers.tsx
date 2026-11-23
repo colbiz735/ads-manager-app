@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState } from "react";
 import { DashboardProvider } from "../context/dashboard-state-context";
 import { WebSocketProvider } from "../context/websocket-context";
+import { AuthProvider } from "../context/auth-context";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -20,12 +21,14 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={300}>
-        <DashboardProvider>
-          <WebSocketProvider>{children}</WebSocketProvider>
-        </DashboardProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider delayDuration={300}>
+          <DashboardProvider>
+            <WebSocketProvider>{children}</WebSocketProvider>
+          </DashboardProvider>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </AuthProvider>
   );
 }
