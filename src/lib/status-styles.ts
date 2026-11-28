@@ -5,7 +5,6 @@ import {
   StationStatus,
 } from "@/src/types/enums";
 
-
 export type StatusVariant =
   | "success"
   | "warning"
@@ -39,12 +38,18 @@ const SCHEDULE_STATUS_STYLES: Record<ScheduleStatus, StatusStyle> = {
     badge: "bg-orange-50 text-orange-700 ring-orange-600/20",
     label: "Suspended",
   },
-  // [ScheduleStatus.CANCELLED]: {
-  //   dot: "bg-red-500",
-  //   text: "text-red-600",
-  //   badge: "bg-red-50 text-red-700 ring-red-600/20",
-  //   label: "Cancelled",
-  // },
+  [ScheduleStatus.CANCELLED]: {
+    dot: "bg-red-500",
+    text: "text-red-600",
+    badge: "bg-red-50 text-red-700 ring-red-600/20",
+    label: "Cancelled",
+  },
+  [ScheduleStatus.UNDER_REVIEW]: {
+    dot: "bg-emerald-700",
+    text: "text-emerald-900",
+    badge: "bg-emerald-10 text-emerald-800 ring-emerald-900/20",
+    label: "Under Review",
+  },
 };
 
 const STATION_STATUS_STYLES: Record<StationStatus, StatusStyle> = {
@@ -118,7 +123,6 @@ const PLAYBACK_STATUS_STYLES: Record<PlaybackStatus, StatusStyle> = {
 };
 
 export function getScheduleStatusStyle(status: string): StatusStyle {
-
   return (
     SCHEDULE_STATUS_STYLES[status as ScheduleStatus] ?? {
       ...FALLBACK_STYLE,
