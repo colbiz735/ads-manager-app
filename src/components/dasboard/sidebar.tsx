@@ -9,16 +9,24 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  TrendingUp,
   X,
   MapPin,
   History,
   ShieldCheck,
+  type LucideIcon,
 } from "lucide-react";
 import { adminRoles } from "@/src/lib/constants";
 import { User } from "../../types/interfaces";
 
-const NAV_ITEMS = [
+interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  roles?: string[];
+  matchPrefix?: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Schedules", href: "/dashboard/schedules", icon: CalendarDays },
   { label: "Stations", href: "/dashboard/stations", icon: MapPin },
@@ -30,9 +38,10 @@ const NAV_ITEMS = [
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
   {
     label: "Admin",
-    href: "/dashboard/admin",
+    href: "/dashboard/admin/users",
     icon: ShieldCheck,
     roles: ["admin", "super_admin", "manager"],
+    matchPrefix: "/dashboard/admin",
   },
 ];
 
@@ -98,7 +107,9 @@ export default function Sidebar({ isMobileOpen, closeMobile }: SidebarProps) {
         {/* Navigation Menus List Link items */}
         <nav className="flex-1 space-y-1 p-3">
           {NAV_ITEMS.filter((item) => !item.roles || isAdmin).map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = item.matchPrefix
+              ? pathname.startsWith(item.matchPrefix)
+              : pathname === item.href;
 
             return (
               <Link

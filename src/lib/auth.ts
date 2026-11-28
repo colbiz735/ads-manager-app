@@ -62,6 +62,30 @@ export const authService = {
     return localStorage.getItem(TOKEN_KEY);
   },
 
+  /** Clean token for Authorization headers */
+  getCleanToken(): string {
+    const token = this.getToken();
+    if (!token) {
+      throw new Error("Authentication token is missing");
+    }
+
+    return token
+      .replace(/^"|"$/g, "")
+      .replace(/^Bearer\s+/i, "")
+      .trim();
+  },
+
+  getAuthHeaders(includeJson = true): HeadersInit {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      Authorization: `Bearer ${this.getCleanToken()}`,
+    };
+    if (includeJson) {
+      headers["Content-Type"] = "application/json";
+    }
+    return headers;
+  },
+
   isAuthenticated() {
     return !!this.getToken();
   },

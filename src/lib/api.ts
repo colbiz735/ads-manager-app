@@ -6,13 +6,33 @@ import {
   CreateStationDto,
   ClientTracker,
   SchedulingAnalysisResponse,
+  User,
+  InviteUserDto,
+  CreateAdminUserDto,
+  UpdateUserDto,
+  AcceptInviteDto,
 } from "../types/interfaces";
 import {
   PlaybackHistoryFilters,
   PlaybackHistoryResponse,
 } from "../types/playback-history.types";
+import { authService } from "./auth";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
+async function parseErrorMessage(
+  response: Response,
+  fallback: string,
+): Promise<string> {
+  try {
+    const errorData = await response.json();
+    if (typeof errorData.message === "string") return errorData.message;
+    if (Array.isArray(errorData.message)) return errorData.message.join(", ");
+  } catch {
+    // ignore parse failures
+  }
+  return `${fallback}: ${response.statusText}`;
+}
 
 export const apiService = {
   /**
@@ -137,9 +157,7 @@ export const apiService = {
   async createSchedule(dto: CreateScheduleDto): Promise<ScheduleResponse> {
     const response = await fetch(`${API_BASE_URL}/v1/ads/create-schedule`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: authService.getAuthHeaders(),
       body: JSON.stringify(dto),
     });
 
@@ -399,31 +417,157 @@ export const apiService = {
   },
 
   /**
-   * Get user
+   * Get user by ID (used during login; token passed explicitly)
    */
-  async getUser(id: string, token: string) {
+  async getUser(id: string, token: string): Promise<User> {
     if (!token) {
       throw new Error("Authentication token is missing");
     }
 
-    // Strip accidental quotes or duplicate "Bearer " prefix
-    const cleanToken = token
-      .replace(/^"|"$/g, "")
-      .replace(/^Bearer\s+/i, "")
-      .trim();
-
     const response = await fetch(`${API_BASE_URL}/v1/users/${id}`, {
       method: "GET",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${cleanToken}`,
-      },
+      headers: authService.getAuthHeaders(),
     });
 
     if (!response.ok) {
       const errorBody = await response.text();
       throw new Error(
         `Failed to fetch user (${response.status}): ${errorBody}`,
+      );
+    }
+
+    const result = await response.json();
+    return result.data;
+  },
+
+  /**
+   * List all users
+   */
+  async getUsers(): Promise<User[]> {
+    const response = await fetch(`${API_BASE_URL}/v1/users`, {
+      method: "GET",
+      headers: authService.getAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response, "Failed to fetch users"));
+    }
+
+    const result = await response.json();
+    return result.data ?? [];
+  },
+
+  /**
+   * Get a single user (authenticated session)
+   */
+  async getUserById(id: string): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/v1/users/${id}`, {
+      method: "GET",
+      headers: authService.getAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response, "Failed to fetch user"));
+    }
+
+    const result = await response.json();
+    return result.data;
+  },
+
+  /**
+   * Invite a user by email
+   */
+  async inviteUser(dto: InviteUserDto): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/v1/users/invite`, {
+      method: "POST",
+      headers: authService.getAuthHeaders(),
+      body: JSON.stringify(dto),
+    });
+
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response, "Failed to invite user"));
+    }
+
+    const result = await response.json();
+    return result.data;
+  },
+
+  /**
+   * Create an admin/manager/super_admin user
+   */
+  async createAdminUser(dto: CreateAdminUserDto): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/v1/users/admin/create`, {
+      method: "POST",
+      headers: authService.getAuthHeaders(),
+      body: JSON.stringify(dto),
+    });
+
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response, "Failed to create user"));
+    }
+
+    const result = await response.json();
+    return result.data;
+  },
+
+  /**
+   * Update user profile fields
+   */
+  async updateUser(id: string, dto: UpdateUserDto): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/v1/users/${id}`, {
+      method: "PATCH",
+      headers: authService.getAuthHeaders(),
+      body: JSON.stringify(dto),
+    });
+
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response, "Failed to update user"));
+    }
+
+    const result = await response.json();
+    return result.data;
+  },
+
+  /**
+   * Delete a user
+   */
+  async deleteUser(id: string): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/v1/users/${id}`, {
+      method: "DELETE",
+      headers: authService.getAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response, "Failed to delete user"));
+    }
+  },
+
+  /**
+   * Accept a user invitation (public)
+   */
+  async acceptInvite(dto: AcceptInviteDto): Promise<User> {
+    const payload: Record<string, string> = {
+      email: dto.email,
+      password: dto.password,
+      first_name: dto.first_name,
+      last_name: dto.last_name,
+    };
+    if (dto.username?.trim()) {
+      payload.username = dto.username.trim();
+    }
+
+    const response = await fetch(`${API_BASE_URL}/v1/users/accept-invite`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        await parseErrorMessage(response, "Failed to accept invitation"),
       );
     }
 

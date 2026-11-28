@@ -1,8 +1,5 @@
+import { redirect } from "next/navigation";
+
 export default function AdminPage() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Admin Dashboard</h1>
-      <p>Welcome to the administrative panel.</p>
-    </div>
-  );
+  redirect("/dashboard/admin/users");
 }

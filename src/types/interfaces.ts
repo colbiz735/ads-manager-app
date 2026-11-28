@@ -342,10 +342,54 @@ export interface SchedulingAnalysisResponse {
   insights: string[];
 }
 
+export type UserRole =
+  | "admin"
+  | "subscriber"
+  | "manager"
+  | "super_admin"
+  | "staff";
+
+/** Fields returned by `/v1/users` (safeUserData) */
 export interface User {
   id: string;
+  email: string;
+  role: UserRole;
+  first_name?: string | null;
+  last_name?: string | null;
+  /** Present when returned by the API; not in the current safe select list */
+  username?: string | null;
+  is_active?: boolean;
+  is_banned?: boolean;
+  email_verified?: boolean;
+  must_change_password?: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface InviteUserDto {
+  email: string;
+  role: UserRole;
+}
+
+export interface CreateAdminUserDto {
+  email: string;
+  password: string;
+  role: UserRole;
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+}
+
+export interface UpdateUserDto {
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+}
+
+export interface AcceptInviteDto {
+  email: string;
+  password: string;
   first_name: string;
   last_name: string;
-  email: string;
-  role: 'admin' | 'subscriber' | 'manager' | 'super_admin' | 'staff';
+  username?: string;
 }

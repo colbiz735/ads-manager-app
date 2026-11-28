@@ -76,7 +76,7 @@ export default function TopNav({ openMobile }: TopNavProps) {
               {isAdmin && (
                 <button
                   onClick={() => {
-                    router.push("/dashboard/admin");
+                    router.push("/dashboard/admin/users");
                     setIsDropdownOpen(false);
                   }}
                   className="block w-full rounded-md px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
