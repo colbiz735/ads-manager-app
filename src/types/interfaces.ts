@@ -86,15 +86,15 @@ export interface ScheduleResponse {
   updated_at: string; // ISO Date String
 }
 
-  export const WEEKDAY_LABELS: { value: Weekday; label: string }[] = [
-    { value: Weekdays.MONDAY, label: "Mon" },
-    { value: Weekdays.TUESDAY, label: "Tue" },
-    { value: Weekdays.WEDNESDAY, label: "Wed" },
-    { value: Weekdays.THURSDAY, label: "Thu" },
-    { value: Weekdays.FRIDAY, label: "Fri" },
-    { value: Weekdays.SATURDAY, label: "Sat" },
-    { value: Weekdays.SUNDAY, label: "Sun" },
-  ];
+export const WEEKDAY_LABELS: { value: Weekday; label: string }[] = [
+  { value: Weekdays.MONDAY, label: "Mon" },
+  { value: Weekdays.TUESDAY, label: "Tue" },
+  { value: Weekdays.WEDNESDAY, label: "Wed" },
+  { value: Weekdays.THURSDAY, label: "Thu" },
+  { value: Weekdays.FRIDAY, label: "Fri" },
+  { value: Weekdays.SATURDAY, label: "Sat" },
+  { value: Weekdays.SUNDAY, label: "Sun" },
+];
 
 export interface ClientTracker {
   stationId: string;
@@ -179,11 +179,7 @@ export interface ParsedClientTracker {
   databaseMeta: Record<string, unknown> | null;
 }
 
-export type StationTrackingStatus =
-  | "loading"
-  | "success"
-  | "error"
-  | "timeout";
+export type StationTrackingStatus = "loading" | "success" | "error" | "timeout";
 
 export interface StationTrackingRequest {
   stationId: string;
@@ -193,7 +189,6 @@ export interface StationTrackingRequest {
   receivedAt?: number;
   errorMessage?: string;
 }
-
 
 export type SchedulingDecision =
   | "recommended"
@@ -345,4 +340,56 @@ export interface SchedulingAnalysisResponse {
   stationAnalysis: SchedulingAnalysisStation[];
   recommendation: SchedulingAnalysisRecommendation;
   insights: string[];
+}
+
+export type UserRole =
+  | "admin"
+  | "subscriber"
+  | "manager"
+  | "super_admin"
+  | "staff";
+
+/** Fields returned by `/v1/users` (safeUserData) */
+export interface User {
+  id: string;
+  email: string;
+  role: UserRole;
+  first_name?: string | null;
+  last_name?: string | null;
+  /** Present when returned by the API; not in the current safe select list */
+  username?: string | null;
+  is_active?: boolean;
+  is_banned?: boolean;
+  email_verified?: boolean;
+  must_change_password?: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface InviteUserDto {
+  email: string;
+  role: UserRole;
+}
+
+export interface CreateAdminUserDto {
+  email: string;
+  password: string;
+  role: UserRole;
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+}
+
+export interface UpdateUserDto {
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+}
+
+export interface AcceptInviteDto {
+  email: string;
+  password: string;
+  first_name: string;
+  last_name: string;
+  username?: string;
 }

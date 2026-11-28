@@ -19,10 +19,11 @@ export enum OwnershipType {
 }
 
 export enum ScheduleStatus {
-    ACTIVE = "active",
-  PAUSED = "paused",
-  SUSPENDED = "suspended",
-  // CANCELLED = "cancelled",
+  ACTIVE = 'active',
+  PAUSED = 'paused',
+  SUSPENDED = 'suspended',
+  CANCELLED = 'cancelled',
+  UNDER_REVIEW = 'under-review',
 }
 
 export enum PlaybackStatus {
@@ -147,6 +148,14 @@ export enum AdCategory {
 
   // Catch-all
   OTHER = "other",
+}
+
+export enum UserRoles {
+  ADMIN = 'admin',
+  MANAGER = 'manager',
+  SUPER_ADMIN = 'super_admin',
+  SUBSCRIBER = 'subscriber',
+  STAFF = 'staff',
 }
 
 // Fallback category lists when no location station is designated
