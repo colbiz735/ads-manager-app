@@ -522,7 +522,7 @@ export default function SchedulesList({
         />
       )}
 
-            <DeleteConfirmDialog
+      <DeleteConfirmDialog
         open={!!deleteTarget}
         onOpenChange={(o) => !o && setDeleteTarget(null)}
         onConfirm={handleDelete}

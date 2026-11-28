@@ -424,9 +424,17 @@ export const apiService = {
       throw new Error("Authentication token is missing");
     }
 
+    const cleanToken = token
+      .replace(/^"|"$/g, "")
+      .replace(/^Bearer\s+/i, "")
+      .trim();
+
     const response = await fetch(`${API_BASE_URL}/v1/users/${id}`, {
       method: "GET",
-      headers: authService.getAuthHeaders(),
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${cleanToken}`,
+      },
     });
 
     if (!response.ok) {

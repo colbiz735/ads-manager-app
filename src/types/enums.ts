@@ -19,10 +19,11 @@ export enum OwnershipType {
 }
 
 export enum ScheduleStatus {
-    ACTIVE = "active",
-  PAUSED = "paused",
-  SUSPENDED = "suspended",
-  // CANCELLED = "cancelled",
+  ACTIVE = 'active',
+  PAUSED = 'paused',
+  SUSPENDED = 'suspended',
+  CANCELLED = 'cancelled',
+  UNDER_REVIEW = 'under-review',
 }
 
 export enum PlaybackStatus {
